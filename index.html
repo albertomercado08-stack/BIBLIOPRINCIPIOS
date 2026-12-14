@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 para Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display (títulos editoriales) e Inter (lectura ejecutiva) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, .editorial-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Fondo ejecutivo modulado con textura sutil y halos de luz */
+        .bg-notarial-canvas {
+            background-color: #f4f5f8;
+            background-image:
+                radial-gradient(at 8% 4%, rgba(29, 78, 216, 0.08) 0px, transparent 48%),
+                radial-gradient(at 92% 6%, rgba(109, 40, 217, 0.08) 0px, transparent 48%),
+                radial-gradient(at 15% 95%, rgba(4, 120, 87, 0.07) 0px, transparent 50%),
+                radial-gradient(at 88% 92%, rgba(180, 83, 9, 0.08) 0px, transparent 50%),
+                radial-gradient(#cbd5e1 0.9px, transparent 0.9px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+        }
+
+        /* =========================================================
+           ANIMACIONES DE FIGURAS E ICONOS EN MOVIMIENTO
+           ========================================================= */
+
+        /* Balanceo elegante para el pergamino del encabezado */
+        @keyframes scrollSway {
+            0%, 100% { transform: rotate(-7deg) translateY(0px); }
+            50% { transform: rotate(7deg) translateY(-3px); }
+        }
+
+        /* Giro y pulso suave para el sello oficial del encabezado */
+        @keyframes sealPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(12deg); }
+        }
+
+        /* Flotación suave para los sellos en alto relieve de cada ficha */
+        @keyframes crestFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+
+        /* Rotación continua y delicada del anillo punteado detrás del sello */
+        @keyframes orbitRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Pulso de resplandor del sello */
+        @keyframes glowBreath {
+            0%, 100% { opacity: 0.35; transform: scale(0.96); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        /* Entrada escalonada de las fichas */
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(26px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Desplazamiento luminoso para la cinta superior */
+        @keyframes ribbonFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .animate-scroll-sway {
+            animation: scrollSway 4.4s ease-in-out infinite;
+        }
+
+        .animate-seal-pulse {
+            animation: sealPulse 4.8s ease-in-out infinite;
+        }
+
+        .ribbon-bar {
+            background: linear-gradient(90deg, #1e40af, #6d28d9, #047857, #b45309, #1e40af);
+            background-size: 200% auto;
+            animation: ribbonFlow 9s linear infinite;
+        }
+
+        /* Sello en Alto Relieve (formato squircle con doble bisel 3D) */
+        .crest-relief {
+            border-radius: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 12px 22px -6px rgba(15, 23, 42, 0.38),
+                0 4px 8px -2px rgba(15, 23, 42, 0.22),
+                inset 0 2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.28);
+            animation: crestFloat 4.2s ease-in-out infinite;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+        }
+
+        .crest-orbit {
+            position: absolute;
+            inset: -7px;
+            border-radius: 24px;
+            border-width: 1.5px;
+            border-style: dashed;
+            animation: orbitRing 22s linear infinite;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .crest-glow {
+            position: absolute;
+            inset: -4px;
+            border-radius: 22px;
+            filter: blur(8px);
+            animation: glowBreath 3.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Ficha ejecutiva con color atractivo y profundidad */
+        .doc-card {
+            border-radius: 20px;
+            border-width: 1.5px;
+            border-style: solid;
+            box-shadow:
+                0 10px 26px -6px rgba(15, 23, 42, 0.10),
+                0 4px 10px -3px rgba(15, 23, 42, 0.05);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+            opacity: 0;
+            animation: cardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-9px);
+            box-shadow:
+                0 26px 40px -12px rgba(15, 23, 42, 0.20),
+                0 10px 18px -6px rgba(15, 23, 42, 0.08);
+        }
+
+        .doc-card:hover .crest-relief {
+            animation-play-state: paused;
+            transform: translateY(-4px) scale(1.1) rotate(-4deg);
+            box-shadow:
+                0 18px 28px -5px rgba(15, 23, 42, 0.45),
+                inset 0 3px 6px rgba(255, 255, 255, 0.6),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.32);
+        }
+
+        .crest-icon {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .doc-card:hover .crest-icon {
+            transform: scale(1.14) rotate(5deg);
+        }
+
+        /* Prevención de desbordamiento en nombres con guiones bajos o largos */
+        .doc-title {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        /* Destello interactivo en el botón de Google Drive */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -110%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-shine:hover::after {
+            left: 135%;
+        }
+    </style>
+</head>
+<body class="bg-notarial-canvas min-h-screen flex flex-col text-slate-800">
+
+    <!-- Cinta superior cromática animada -->
+    <div class="h-1.5 w-full ribbon-bar"></div>
+
+    <!-- Encabezado Ejecutivo -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm py-7 sticky top-0 z-50 border-b border-slate-200/80">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center items-center gap-4 sm:gap-6 mb-2">
+                <!-- Icono izquierdo animado -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100/80 border border-blue-200/80 flex items-center justify-center shadow-sm">
+                    <i class="fas fa-scroll text-2xl sm:text-3xl text-blue-900 animate-scroll-sway"></i>
+                </div>
+
+                <!-- Título Central -->
+                <div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-wider uppercase">
+                        BIBLIOTECA DIGITAL
+                    </h1>
+                    <div class="flex items-center justify-center gap-2 mt-1.5">
+                        <span class="h-0.5 w-10 sm:w-16 rounded-full bg-gradient-to-r from-transparent to-amber-600"></span>
+                        <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                        <span class="h-0.5 w-10 sm:w-16 rounded-full bg-gradient-to-l from-transparent to-amber-600"></span>
+                    </div>
+                </div>
+
+                <!-- Icono derecho animado -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-violet-50 to-purple-100/80 border border-violet-200/80 flex items-center justify-center shadow-sm">
+                    <i class="fas fa-certificate text-2xl sm:text-3xl text-violet-900 animate-seal-pulse"></i>
+                </div>
+            </div>
+
+            <p class="text-slate-500 mt-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.26em]">
+                REPOSITORIO DE LECTURA
+            </p>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de Fichas -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-14 flex-grow">
+        <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+            <!-- Las 13 fichas interactivas se renderizan aquí mediante JavaScript -->
+        </div>
+    </main>
+
+    <!-- Pie de Página Institucional -->
+    <footer class="bg-slate-900 text-white py-9 mt-10 border-t-4 border-amber-600/80 relative overflow-hidden">
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <p class="text-base sm:text-lg font-light tracking-wide text-slate-100">
+                2026 DERECHOS DE AUTOR - M.Sc. Alberto Mercado Carrasco
+            </p>
+            <p class="text-xs text-slate-400 mt-2 uppercase tracking-[0.22em]">
+                Todos los derechos reservados
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // LISTADO DE DOCUMENTOS (13 Enlaces Drive Exactos e Iconos Únicos)
+        // =========================================================================
+        const documentos = [
+            {
+                numero: "01",
+                nombre: "Actas_y_Testimonios_Notariales_delimitacion_y_eficacia_Alberto_Mallol",
+                url: "https://drive.google.com/file/d/1mUtotDOtxMXC_N0MnXyExA4j0jrr5qZ7/view?usp=sharing",
+                icono: "fa-stamp"
+            },
+            {
+                numero: "02",
+                nombre: "Boedch. La buena fe contractual",
+                url: "https://drive.google.com/file/d/1S4wJZxm6KrAZFebQOzWY4I5bsLvHxHU2/view?usp=sharing",
+                icono: "fa-file-signature"
+            },
+            {
+                numero: "03",
+                nombre: "DERECHO NOTARIAL - GIOVANNA ALARCÓN COLLAZOS-1",
+                url: "https://drive.google.com/file/d/1-I_XSdOW7aSJYuSF5YWknskJh_1gtxGJ/view?usp=sharing",
+                icono: "fa-feather-pointed"
+            },
+            {
+                numero: "04",
+                nombre: "Derecho_Notarial_y_Derecho_Registral_Luis_Carral_y_de_Teresa_2007",
+                url: "https://drive.google.com/file/d/1yp2rPZ9Nr0uu6YSIi2qWLta2o-aAoRB7/view?usp=sharing",
+                icono: "fa-book-bookmark"
+            },
+            {
+                numero: "05",
+                nombre: "DERECHO_REGISTRAL_Y_NOTARIAL_TOMO_I_GUNTHER_GONZALES_BARRON_2022 (2)",
+                url: "https://drive.google.com/file/d/1uf5Pt4Ut7rNofaNFoT_CIm4ojv8Dv0Kd/view?usp=sharing",
+                icono: "fa-book"
+            },
+            {
+                numero: "06",
+                nombre: "EL DERECHO REGISTRAL- ELENA VIVAR MORALES (2021)",
+                url: "https://drive.google.com/file/d/1vkdapgOVX-u6f3z4RgA3qwNzkRRz90xu/view?usp=sharing",
+                icono: "fa-folder-tree"
+            },
+            {
+                numero: "07",
+                nombre: "EL_PRINCIPIO_DE_LA_BUENA_FE_PROCESAL_JOAN_PICO_I_JUNOY_2DA_EDICIÓN",
+                url: "https://drive.google.com/file/d/1x7YEdOJsF_-bpQB9fruEYCDo4chd8whA/view?usp=sharing",
+                icono: "fa-scale-balanced"
+            },
+            {
+                numero: "08",
+                nombre: "Gunther Gonzales. Derecho_registral_y_notarial. Tomo II",
+                url: "https://drive.google.com/file/d/1JEy_tql73CbGuhpxsjA5p5aIyXqSU2D9/view?usp=sharing",
+                icono: "fa-book-open"
+            },
+            {
+                numero: "09",
+                nombre: "LA INSCRIPCIÓN REGISTRAL OSCAR HUERTA",
+                url: "https://drive.google.com/file/d/1aRiBf_S2iHjiASkscQ9MMqXc8jAjZeRM/view?usp=sharing",
+                icono: "fa-pen-nib"
+            },
+            {
+                numero: "10",
+                nombre: "La problemática de la buena fe",
+                url: "https://drive.google.com/file/d/1wwG0ryiBwUOiIKG7U54_GbafNncQdDS1/view?usp=sharing",
+                icono: "fa-handshake"
+            },
+            {
+                numero: "11",
+                nombre: "Musto__Nestor_Jorge_-_Derechos_Reales_-_Tomo_II",
+                url: "https://drive.google.com/file/d/1T0-tbg6kAxArVwDIeWDKVaffgjVEYp8C/view?usp=sharing",
+                icono: "fa-building-columns"
+            },
+            {
+                numero: "12",
+                nombre: "sistema-registral-e-notarial",
+                url: "https://drive.google.com/file/d/1BfFjuVhKtN7l5yFErzI4jI8cgEpCayJ5/view?usp=sharing",
+                icono: "fa-landmark"
+            },
+            {
+                numero: "13",
+                nombre: "Una Perspectiva Multidisciplinaria",
+                url: "https://drive.google.com/file/d/1ZtPBaAOuYR5kQCRh1BfZ7NBRTz46gmvi/view?usp=sharing",
+                icono: "fa-compass"
+            }
+        ];
+
+        // =========================================================================
+        // PALETA EJECUTIVA MODULADA (4 Tonos Distinguidos con Cuadros Coloridos)
+        // =========================================================================
+        const themes = [
+            {
+                // 1. Azul Cobalto Real
+                cardBg: 'bg-gradient-to-br from-blue-50 via-white to-sky-100/90',
+                cardBorder: 'border-blue-300/80 hover:border-blue-500',
+                orbTop: 'bg-blue-400/25',
+                orbBottom: 'bg-sky-400/25',
+                watermark: 'text-blue-900',
+                titleColor: 'text-blue-950',
+                topBar: 'from-blue-950 via-blue-700 to-sky-500',
+                crestGradient: 'from-blue-950 via-blue-800 to-sky-600',
+                orbitBorder: 'border-blue-500',
+                glowBg: 'bg-blue-500/35',
+                btn: 'bg-gradient-to-r from-blue-900 to-sky-700 hover:from-blue-950 hover:to-sky-800',
+                divider: 'from-transparent via-blue-600 to-transparent',
+                badge: 'bg-blue-100/90 text-blue-900 border border-blue-300/80'
+            },
+            {
+                // 2. Amatista / Púrpura Institucional
+                cardBg: 'bg-gradient-to-br from-violet-50 via-white to-purple-100/90',
+                cardBorder: 'border-violet-300/80 hover:border-violet-500',
+                orbTop: 'bg-violet-400/25',
+                orbBottom: 'bg-fuchsia-300/25',
+                watermark: 'text-violet-900',
+                titleColor: 'text-violet-950',
+                topBar: 'from-violet-950 via-purple-700 to-violet-500',
+                crestGradient: 'from-violet-950 via-purple-800 to-violet-600',
+                orbitBorder: 'border-violet-500',
+                glowBg: 'bg-violet-500/35',
+                btn: 'bg-gradient-to-r from-violet-900 to-purple-700 hover:from-violet-950 hover:to-purple-800',
+                divider: 'from-transparent via-violet-600 to-transparent',
+                badge: 'bg-violet-100/90 text-violet-900 border border-violet-300/80'
+            },
+            {
+                // 3. Verde Esmeralda Bosque
+                cardBg: 'bg-gradient-to-br from-emerald-50 via-white to-teal-100/90',
+                cardBorder: 'border-emerald-300/80 hover:border-emerald-500',
+                orbTop: 'bg-emerald-400/25',
+                orbBottom: 'bg-teal-400/25',
+                watermark: 'text-emerald-900',
+                titleColor: 'text-emerald-950',
+                topBar: 'from-emerald-950 via-emerald-700 to-teal-500',
+                crestGradient: 'from-emerald-950 via-emerald-800 to-teal-600',
+                orbitBorder: 'border-emerald-500',
+                glowBg: 'bg-emerald-500/35',
+                btn: 'bg-gradient-to-r from-emerald-900 to-teal-700 hover:from-emerald-950 hover:to-teal-800',
+                divider: 'from-transparent via-emerald-600 to-transparent',
+                badge: 'bg-emerald-100/90 text-emerald-900 border border-emerald-300/80'
+            },
+            {
+                // 4. Cobre / Terracota Dorado
+                cardBg: 'bg-gradient-to-br from-amber-50 via-white to-orange-100/90',
+                cardBorder: 'border-amber-300/85 hover:border-amber-500',
+                orbTop: 'bg-amber-400/30',
+                orbBottom: 'bg-orange-300/25',
+                watermark: 'text-amber-900',
+                titleColor: 'text-amber-950',
+                topBar: 'from-amber-950 via-amber-700 to-orange-500',
+                crestGradient: 'from-amber-950 via-amber-700 to-orange-500',
+                orbitBorder: 'border-amber-600',
+                glowBg: 'bg-amber-500/35',
+                btn: 'bg-gradient-to-r from-amber-900 to-orange-700 hover:from-amber-950 hover:to-orange-800',
+                divider: 'from-transparent via-amber-600 to-transparent',
+                badge: 'bg-amber-100/90 text-amber-950 border border-amber-300/80'
+            }
+        ];
+
+        // =========================================================================
+        // RENDERIZADO DINÁMICO DE LAS FICHAS INTERACTIVAS
+        // =========================================================================
+        function renderBiblioteca() {
+            try {
+                const grid = document.getElementById('docs-grid');
+                if (!grid) return;
+
+                grid.innerHTML = '';
+
+                documentos.forEach((doc, index) => {
+                    const theme = themes[index % themes.length];
+                    const entranceDelay = (index * 0.06).toFixed(2);
+                    const floatDelay = ((index % 4) * 0.7).toFixed(2);
+
+                    const card = document.createElement('article');
+                    card.className = `doc-card ${theme.cardBg} ${theme.cardBorder} flex flex-col relative group overflow-visible`;
+                    card.style.animationDelay = `${entranceDelay}s`;
+
+                    card.innerHTML = `
+                        <!-- Fondo decorativo interno: destellos de color y marca de agua -->
+                        <div class="absolute inset-0 rounded-[18.5px] overflow-hidden pointer-events-none z-0">
+                            <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl ${theme.orbTop} transition-transform duration-500 group-hover:scale-125"></div>
+                            <div class="absolute -bottom-12 -left-10 w-40 h-40 rounded-full blur-2xl ${theme.orbBottom} transition-transform duration-500 group-hover:scale-125"></div>
+                            <i class="fas ${doc.icono} ${theme.watermark} absolute -bottom-3 -right-2 text-7xl opacity-[0.065] group-hover:opacity-[0.13] transition-all duration-500 transform -rotate-12 group-hover:rotate-0"></i>
+                        </div>
+
+                        <!-- Banda superior degradada -->
+                        <div class="relative z-10 h-2.5 w-full rounded-t-[18.5px] bg-gradient-to-r ${theme.topBar}"></div>
+
+                        <!-- Sello en Alto Relieve con Anillo Giratorio y Flotación -->
+                        <div class="absolute -top-8 left-1/2 -translate-x-1/2 z-20">
+                            <div class="relative w-16 h-16">
+                                <span class="crest-glow ${theme.glowBg}" style="animation-delay: ${floatDelay}s;"></span>
+                                <span class="crest-orbit ${theme.orbitBorder}"></span>
+                                <div class="crest-relief relative w-16 h-16 flex items-center justify-center text-white text-2xl bg-gradient-to-br ${theme.crestGradient}" style="animation-delay: ${floatDelay}s;">
+                                    <i class="fas ${doc.icono} crest-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contenido Principal de la Ficha -->
+                        <div class="relative z-10 px-6 pt-12 pb-6 text-center flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 ${theme.badge} text-xs font-bold rounded-full mb-4 tracking-widest uppercase shadow-sm">
+                                    <i class="fas fa-file-pdf text-[11px] opacity-80"></i>
+                                    DOC N° ${doc.numero}
+                                </span>
+
+                                <h3 class="doc-title text-base sm:text-lg font-bold ${theme.titleColor} mb-3 editorial-font leading-snug min-h-[4.5rem] flex items-center justify-center">
+                                    ${doc.nombre}
+                                </h3>
+
+                                <!-- Línea divisoria sutil -->
+                                <div class="w-16 h-0.5 bg-gradient-to-r ${theme.divider} opacity-75 mx-auto my-4 rounded-full"></div>
+                            </div>
+
+                            <!-- Acceso Directo a Google Drive -->
+                            <div class="mt-2">
+                                <a href="${doc.url}" target="_blank" rel="noopener noreferrer"
+                                   class="btn-shine ${theme.btn} text-white w-full py-3 px-4 rounded-xl font-semibold text-sm tracking-wide shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 transform transition-all duration-200 active:scale-95">
+                                    <i class="fab fa-google-drive text-lg transition-transform duration-300 group-hover:rotate-12"></i>
+                                    <span>Abrir en Drive</span>
+                                    <i class="fas fa-arrow-up-right-from-square text-xs opacity-75"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Error al construir la biblioteca digital:", error);
+            }
+        }
+
+        // Ejecutar al cargar el documento
+        document.addEventListener('DOMContentLoaded', renderBiblioteca);
+    </script>
+</body>
+</html>
